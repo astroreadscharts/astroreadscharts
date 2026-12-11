@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
    
-    <link href="googleapis.com" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/x-icon" href="src/favicon.ico">
 
     <style>
@@ -61,12 +61,16 @@
             overflow: hidden;
         }
         #consultation-section {
-            transition: opacity 0.5s ease-in-out, max-height 0.7s ease-in-out;
-            max-height: 2000px;
+            display: flow-root;
+            position: relative;
+            clear: both;
+            height: auto;
+            max-height: none;
+            overflow: visible;
         }
         /* Slideshow styles (retained for context) */
         .slideshow-container {
-            position: relative; max-width: 900px; margin: auto; overflow: hidden; height: 180px; border-radius: 1rem; box-shadow: 0 8px 25px rgba(26, 47, 79, 0.1); border: 1px solid #c9d5e3;
+            position: relative; max-width: 900px; margin: auto; overflow: hidden; min-height: 220px; border-radius: 1rem; box-shadow: 0 8px 25px rgba(26, 47, 79, 0.1); border: 1px solid #c9d5e3;
         }
         .mySlides {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(160deg, var(--color-beige) 0%, #e8eaf0 100%); padding: 1.5rem 1rem; text-align: center; transition: transform 1.0s ease-in-out; opacity: 1;
@@ -236,7 +240,12 @@
 
 
 
-<section id="consultation-section" class="py-20 px-4 bg-navy text-white hidden">
+<section id="consultation-section" class="py-12 md:py-20 px-4 bg-navy text-white hidden min-h-screen">
+    <div class="max-w-4xl mx-auto mb-6">
+        <button type="button" onclick="showMainSite('#home')" class="text-white/90 hover:text-accent font-semibold text-sm inline-flex items-center gap-2 transition-colors">
+            &larr; Back to Home
+        </button>
+    </div>
     <h2 class="text-4xl font-bold text-center mb-12 text-accent">Begin Your Journey</h2>
     
     <div class="max-w-4xl mx-auto bg-white p-8 md:p-12 rounded-xl shadow-2xl text-navy">
@@ -376,27 +385,8 @@
             </div>
         </div>
         </div>
-</div>
-                
-            </div>
-        </div>
     </div>
 </section>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        </section>
 
         <!-- Other sections (About, Contact, Donation) remain the same... -->
         <section id="about" class="py-16 px-4">
@@ -521,22 +511,42 @@
         }
 
         // --- 2. NAVIGATION & VISIBILITY ---
+        const mainPageBlocks = Array.from(document.querySelectorAll('main > section, main > div')).filter(
+            el => el.id !== 'consultation-section'
+        );
+
         function showConsultationForm() {
-            if (consultationSection.classList.contains('hidden')) {
-                consultationSection.classList.remove('hidden');
-                setTimeout(() => {
-                    calculateTotal();
-                    consultationSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 50);
-            } else {
-                consultationSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            mainPageBlocks.forEach(el => el.classList.add('hidden'));
+            consultationSection.classList.remove('hidden');
+            calculateTotal();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showMainSite(targetHash) {
+            consultationSection.classList.add('hidden');
+            mainPageBlocks.forEach(el => el.classList.remove('hidden'));
+            if (targetHash && targetHash !== '#home') {
+                const targetEl = document.querySelector(targetHash);
+                if (targetEl) {
+                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    return;
+                }
             }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         document.getElementById('consultation-menu-link').addEventListener('click', showConsultationForm);
         document.getElementById('consultation-menu-link-mobile').addEventListener('click', () => {
-             mobileMenu.classList.add('hidden');
-             showConsultationForm();
+            mobileMenu.classList.add('hidden');
+            showConsultationForm();
+        });
+
+        document.querySelectorAll('header a[href^="#"]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                mobileMenu.classList.add('hidden');
+                showMainSite(link.getAttribute('href'));
+            });
         });
 
        // --- 3. DYNAMIC PRICING LOGIC ---
@@ -643,7 +653,7 @@ function calculateTotal() {
     try {
         const response = await fetch(FORMSPREE_ENDPOINT, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
             body: JSON.stringify(payload)
         });
 
